@@ -104,14 +104,18 @@ export default function Hero() {
           <p className="max-w-[22rem] text-[clamp(1rem,1.3vw,1.2rem)] font-medium leading-snug">
             Six AI companions to talk to, play chess with, and unwind with. Awake when you are.
           </p>
+          <p className="hidden items-center gap-3 text-sm font-semibold sm:flex">
+            Scroll to explore
+            <span className="h-px w-14 origin-left bg-ink" style={{ animation: "cue 2.2s ease-in-out infinite" }} />
+          </p>
           
         </div>
 
         <h1
           ref={heading}
           aria-label="You're not alone."
-          className="display text-[clamp(3.8rem,15.5vw,18rem)]"
-          style={{ lineHeight: 0.84 }}
+          className="display text-[clamp(3rem,8.2vw,9.5rem)]"
+          style={{ lineHeight: 0.9 }}
         >
           <span aria-hidden="true" className="block">
             <span className="mask">

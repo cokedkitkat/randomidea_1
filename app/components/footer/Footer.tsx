@@ -53,16 +53,26 @@ export default function Footer() {
         <div>
           <RevealText lines={["Say hi", "tonight."]} className="display text-[clamp(4rem,15vw,17rem)]" style={{ lineHeight: 0.84 }} />
         </div>
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <p className="max-w-sm rounded-2xl bg-ink/70 px-3 py-2 text-sm font-medium leading-snug text-white backdrop-blur-sm">
-            Companions are AI, not people. If you&apos;re in danger, contact your local emergency services.
-          </p>
-          <div className="pointer-events-auto">
-            <Magnetic strength={0.35}>
-              <a href={APP_URL} data-cursor="Go" className="block rounded-full bg-white px-10 py-5 text-xl font-bold text-ink">
-                Start chatting
-              </a>
-            </Magnetic>
+        <div>
+          <div className="mb-8 flex justify-end">
+            <div className="pointer-events-auto">
+              <Magnetic strength={0.35}>
+                <a href={APP_URL} data-cursor="Go" className="block rounded-full bg-white px-10 py-5 text-xl font-bold text-ink">
+                  Start chatting
+                </a>
+              </Magnetic>
+            </div>
+          </div>
+          <div className="pointer-events-auto flex flex-wrap items-end justify-between gap-x-10 gap-y-4 rounded-2xl bg-ink/75 px-4 py-3 text-sm font-medium backdrop-blur-sm">
+            <p className="max-w-xs leading-snug text-white/85">
+              Companions are AI, not people. If you&apos;re in danger, contact your local emergency services.
+            </p>
+            <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2">
+              <a href="#companions" className="underline-offset-4 hover:underline">Meet the six</a>
+              <a href="#play" className="underline-offset-4 hover:underline">Play</a>
+              <a href={APP_URL} className="underline-offset-4 hover:underline">Open the app</a>
+            </nav>
+            <p className="text-white/70">&copy; 2026 NOT ALONE</p>
           </div>
         </div>
       </div>

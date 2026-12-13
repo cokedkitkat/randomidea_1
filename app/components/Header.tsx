@@ -6,6 +6,7 @@ import { gsap } from "gsap";
 import { useOrbit } from "./OrbitProvider";
 import Magnetic from "./ui/Magnetic";
 import Menu from "./Menu";
+import SoundToggle from "./SoundToggle";
 import { APP_URL } from "../lib/companions";
 
 export default function Header() {
@@ -33,9 +34,10 @@ export default function Header() {
       >
         <a href="#top" aria-label="NOT ALONE, back to top" className="flex items-center gap-3" data-cursor="">
           <Image src="/logo-mark.png" alt="" width={34} height={30} className="h-[26px] w-auto brightness-0 invert" unoptimized />
-          <span className="text-[17px] font-extrabold tracking-tight">NOT ALONE</span>
+          <span className="hidden whitespace-nowrap text-[17px] font-extrabold tracking-tight sm:inline">NOT ALONE</span>
         </a>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <SoundToggle />
           <Magnetic strength={0.3}>
             <a
               href={APP_URL}
@@ -52,7 +54,7 @@ export default function Header() {
               aria-controls="menu"
               onClick={() => setOpen((o) => !o)}
               data-cursor=""
-              className="rounded-full bg-white px-5 py-2 text-[15px] font-bold text-black"
+              className="whitespace-nowrap rounded-full bg-white px-5 py-2 text-[15px] font-bold text-black"
             >
               {open ? "Close" : "Menu"}
             </button>

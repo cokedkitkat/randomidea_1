@@ -78,3 +78,13 @@ noscript .intro-hidden { display: none; }
     transition-duration: 0.001ms !important;
   }
 }
+
+@keyframes bar {
+  from { height: 3px; }
+  to { height: 16px; }
+}
+
+@keyframes cue {
+  0%, 100% { transform: scaleX(0.25); }
+  50% { transform: scaleX(1); }
+}

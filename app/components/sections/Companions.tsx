@@ -1,114 +1,125 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
-import { useGSAP } from "../../lib/useGSAP";
 import { companions, APP_URL } from "../../lib/companions";
+import { pluck } from "../../lib/sound";
+import RevealText from "../ui/RevealText";
 import Magnetic from "../ui/Magnetic";
 
 export default function Companions() {
-  const root = useRef<HTMLElement>(null);
-  const track = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState<number | null>(null);
+  const preview = useRef<HTMLDivElement>(null);
+  const fine = useRef(false);
 
-  useGSAP(
-    (reduced) => {
-      const mm = gsap.matchMedia();
-      mm.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
-        const el = track.current!;
-        const distance = () => el.scrollWidth - window.innerWidth;
-        const slide = gsap.to(el, {
-          x: () => -distance(),
-          ease: "none",
-          scrollTrigger: {
-            trigger: root.current,
-            start: "top top",
-            end: () => "+=" + distance(),
-            pin: true,
-            scrub: 0.8,
-            invalidateOnRefresh: true,
-          },
-        });
-        // The giant names and balls drift at a different speed than their panels.
-        gsap.utils.toArray<HTMLElement>("[data-name]").forEach((n) => {
-          gsap.fromTo(n, { x: "14vw" }, {
-            x: "-14vw",
-            ease: "none",
-            scrollTrigger: { trigger: n.closest("[data-panel]"), containerAnimation: slide, start: "left right", end: "right left", scrub: true },
-          });
-        });
-        gsap.utils.toArray<HTMLElement>("[data-orb]").forEach((n) => {
-          gsap.fromTo(n, { x: "20vw", rotate: -20 }, {
-            x: "-10vw",
-            rotate: 20,
-            ease: "none",
-            scrollTrigger: { trigger: n.closest("[data-panel]"), containerAnimation: slide, start: "left right", end: "right left", scrub: true },
-          });
-        });
-      });
-      void reduced;
-      return () => mm.revert();
-    },
-    root,
-  );
+  // A preview card that follows the mouse while you hover a row.
+  useEffect(() => {
+    const el = preview.current;
+    if (!el) return;
+    fine.current = window.matchMedia("(pointer: fine)").matches;
+    if (!fine.current) return;
+    gsap.set(el, { xPercent: 0, yPercent: -50, scale: 0.6, opacity: 0 });
+    const qx = gsap.quickTo(el, "x", { duration: 0.6, ease: "power3.out" });
+    const qy = gsap.quickTo(el, "y", { duration: 0.6, ease: "power3.out" });
+    const move = (e: PointerEvent) => {
+      qx(e.clientX + 36);
+      qy(e.clientY);
+    };
+    window.addEventListener("pointermove", move, { passive: true });
+    return () => window.removeEventListener("pointermove", move);
+  }, []);
+
+  useEffect(() => {
+    const el = preview.current;
+    if (!el || !fine.current) return;
+    gsap.to(el, {
+      scale: active === null ? 0.6 : 1,
+      opacity: active === null ? 0 : 1,
+      duration: 0.45,
+      ease: active === null ? "power2.in" : "back.out(1.6)",
+    });
+  }, [active]);
 
   return (
-    <section ref={root} id="companions" className="relative z-[5] overflow-hidden bg-paper">
-      <div ref={track} className="flex flex-col min-[900px]:h-[100svh] min-[900px]:w-max min-[900px]:flex-row">
-        <div className="flex min-h-[70svh] flex-col justify-end px-[4vw] pb-[8vh] pt-32 min-[900px]:h-full min-[900px]:w-[70vw] min-[900px]:shrink-0">
-          <h2 className="display text-[clamp(3rem,9vw,10rem)]" style={{ lineHeight: 0.88 }}>
-            Meet your
-            <br />
-            six.
-          </h2>
-          <p className="mt-6 max-w-sm text-lg font-medium leading-snug">
-            Each one talks differently, so you can pick whoever fits tonight. Keep scrolling.
-          </p>
+    <section id="companions" className="relative z-[15] -mt-12 rounded-t-[3rem] bg-paper px-[4vw] pb-[16vh] pt-[16vh]">
+      <div className="mx-auto max-w-[1500px]">
+        <div className="mb-14 flex flex-wrap items-end justify-between gap-6">
+          <RevealText lines={["Meet your six."]} className="display text-[clamp(2.6rem,7vw,7.5rem)]" style={{ lineHeight: 0.9 }} />
+          <p className="max-w-xs text-lg font-medium leading-snug">Six companions, six voices. Pick whoever fits tonight.</p>
         </div>
 
-        {companions.map((c) => (
-          <article
-            key={c.id}
-            data-panel
-            data-cursor=""
-            className="relative flex min-h-[92svh] flex-col justify-between overflow-hidden px-[4vw] py-[7vh] text-ink min-[900px]:h-full min-[900px]:w-[100vw] min-[900px]:shrink-0"
-            style={{ background: c.color }}
-          >
-            <div className="relative z-10 flex items-start justify-between gap-6">
-              <p className="max-w-[16rem] text-lg font-semibold leading-snug">{c.role}</p>
-              <p className="voice max-w-[18rem] text-right text-xl leading-snug">{c.tagline}</p>
-            </div>
-
-            <span
-              data-orb
-              aria-hidden="true"
-              className="ball absolute right-[8vw] top-[16vh] h-[min(38vw,52vh)] w-[min(38vw,52vh)] max-[899px]:right-[-12vw] max-[899px]:top-[12vh] max-[899px]:h-[60vw] max-[899px]:w-[60vw]"
-              style={{ ["--c" as string]: c.color, filter: "brightness(1.12) saturate(1.1)" }}
-            />
-
-            <h3
-              data-name
-              className="display relative z-10 text-[clamp(5.5rem,24vw,26rem)]"
-              style={{ lineHeight: 0.8, marginLeft: "-0.04em" }}
+        <ul onPointerLeave={() => setActive(null)}>
+          {companions.map((c, i) => (
+            <li
+              key={c.id}
+              className="border-t border-ink/15 transition-opacity duration-300"
+              style={{ opacity: active === null || active === i ? 1 : 0.28 }}
             >
-              {c.name}
-            </h3>
+              <a
+                href={APP_URL}
+                data-cursor="Chat"
+                onPointerEnter={(e) => {
+                  if (e.pointerType !== "mouse") return;
+                  setActive(i);
+                  pluck(i);
+                }}
+                onFocus={() => setActive(i)}
+                onBlur={() => setActive(null)}
+                className="group grid items-center gap-x-8 gap-y-3 py-6 min-[900px]:grid-cols-[1fr_auto] min-[900px]:py-8"
+              >
+                <span className="flex items-center gap-[2vw]">
+                  <span
+                    aria-hidden="true"
+                    className="ball block h-[clamp(1.6rem,3.6vw,3.4rem)] w-[clamp(1.6rem,3.6vw,3.4rem)] shrink-0 transition-transform duration-500 group-hover:scale-125"
+                    style={{ ["--c" as string]: c.color }}
+                  />
+                  <span
+                    className="display block text-[clamp(3.4rem,10vw,10.5rem)] transition-transform duration-500 group-hover:translate-x-[1.2vw]"
+                    style={{ lineHeight: 0.92 }}
+                  >
+                    {c.name}
+                  </span>
+                </span>
+                <span className="flex flex-wrap gap-2 min-[900px]:max-w-[22rem] min-[900px]:justify-end">
+                  {c.role.split(" and ").map((t) => (
+                    <span key={t} className="rounded-full border border-ink/30 px-3 py-1 text-sm font-semibold">
+                      {t}
+                    </span>
+                  ))}
+                  <span className="voice w-full text-lg leading-snug min-[900px]:text-right">{c.tagline}</span>
+                </span>
+                {/* On phones there is no hover, so show a line of the chat right here. */}
+                <span className="voice rounded-3xl rounded-bl-md px-5 py-3 text-lg leading-snug text-ink min-[900px]:hidden" style={{ background: c.color }}>
+                  {c.reply}
+                </span>
+              </a>
+            </li>
+          ))}
+          <li className="border-t border-ink/15" />
+        </ul>
 
-            <div className="relative z-10 flex flex-wrap items-end justify-between gap-6">
-              <div className="max-w-md space-y-2">
-                <p className="voice w-fit rounded-3xl rounded-bl-md bg-white/55 px-5 py-3 text-lg leading-snug">{c.user}</p>
-                <p className="voice ml-8 w-fit rounded-3xl rounded-br-md bg-ink px-5 py-3 text-lg leading-snug text-white">{c.reply}</p>
-              </div>
-              <Magnetic strength={0.35}>
-                <a
-                  href={`${APP_URL}`}
-                  data-cursor="Go"
-                  className="block rounded-full bg-ink px-8 py-4 text-lg font-bold text-white"
-                >
-                  Chat with {c.name}
-                </a>
-              </Magnetic>
+        <div className="mt-12">
+          <Magnetic strength={0.3} className="inline-block">
+            <a href={APP_URL} data-cursor="Go" className="block rounded-full bg-ink px-8 py-4 text-lg font-bold text-white">
+              Chat with any of them
+            </a>
+          </Magnetic>
+        </div>
+      </div>
+
+      <div ref={preview} aria-hidden="true" className="pointer-events-none fixed left-0 top-0 z-[55] hidden h-[22rem] w-[17rem] min-[900px]:block">
+        {companions.map((c, i) => (
+          <div
+            key={c.id}
+            className="absolute inset-0 flex flex-col justify-between rounded-[2rem] p-5 text-ink transition-opacity duration-300"
+            style={{ background: c.color, opacity: active === i ? 1 : 0 }}
+          >
+            <span className="ball block h-24 w-24 self-end" style={{ ["--c" as string]: c.color, filter: "brightness(1.12)" }} />
+            <div className="space-y-2">
+              <p className="voice w-fit rounded-2xl rounded-bl-sm bg-white/60 px-3 py-2 text-[15px] leading-snug">{c.user}</p>
+              <p className="voice ml-4 w-fit rounded-2xl rounded-br-sm bg-ink px-3 py-2 text-[15px] leading-snug text-white">{c.reply}</p>
             </div>
-          </article>
+          </div>
         ))}
       </div>
     </section>

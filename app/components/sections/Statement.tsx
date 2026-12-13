@@ -4,12 +4,16 @@ import { useRef } from "react";
 import { gsap } from "gsap";
 import { useGSAP } from "../../lib/useGSAP";
 import { companions } from "../../lib/companions";
+import { toggleSound, useSoundOn } from "../../lib/sound";
+import { useOrbit } from "../OrbitProvider";
 
 const words =
   "At 2 a.m. you don't need a perfect answer. You need someone who answers. So we built six, and every one of them is awake.".split(" ");
 
 export default function Statement() {
   const root = useRef<HTMLElement>(null);
+  const { lenis } = useOrbit();
+  const soundOn = useSoundOn();
 
   useGSAP(
     (reduced) => {
@@ -46,6 +50,29 @@ export default function Statement() {
               style={{ ["--c" as string]: c.color }}
             />
           ))}
+        </div>
+        <div className="mt-12 flex flex-wrap gap-4">
+          <a
+            href="#companions"
+            data-cursor=""
+            onClick={(e) => {
+              e.preventDefault();
+              const t = document.querySelector("#companions");
+              if (t && lenis.current) lenis.current.scrollTo(t as HTMLElement, { duration: 1.6 });
+              else t?.scrollIntoView();
+            }}
+            className="rounded-full bg-white px-7 py-3 text-lg font-bold text-ink"
+          >
+            Meet the six
+          </a>
+          <button
+            type="button"
+            onClick={toggleSound}
+            data-cursor=""
+            className="rounded-full border-2 border-white px-7 py-3 text-lg font-bold"
+          >
+            {soundOn ? "Stop the sound" : "Play the sound"}
+          </button>
         </div>
       </div>
     </section>

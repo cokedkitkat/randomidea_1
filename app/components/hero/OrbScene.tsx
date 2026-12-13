@@ -7,6 +7,9 @@ import { Physics, RigidBody, BallCollider, CapsuleCollider, CuboidCollider, type
 import * as THREE from "three";
 import { orbColors } from "../../lib/companions";
 
+/** Pulls a colour a little toward soft grey so the balls feel satin, not candy. */
+const soft = (c: string) => (c === "#09090B" ? c : "#" + new THREE.Color(c).lerp(new THREE.Color("#cfd2e2"), 0.2).getHexString());
+
 const COUNT = 26;
 const GLASS = ["torus", "capsule", "box"] as const;
 type Kind = "ball" | (typeof GLASS)[number];
@@ -189,7 +192,7 @@ function Orbs({ go }: { go: boolean }) {
             <>
               <BallCollider args={[o.radius * k]} restitution={0.55} friction={0.2} />
               <mesh geometry={geometry} scale={o.radius * k}>
-                <meshPhysicalMaterial color={o.color} roughness={0.3} clearcoat={0.9} clearcoatRoughness={0.18} envMapIntensity={0.9} />
+                <meshPhysicalMaterial color={soft(o.color)} roughness={0.46} clearcoat={0.3} clearcoatRoughness={0.4} envMapIntensity={0.75} />
               </mesh>
             </>
           ) : (

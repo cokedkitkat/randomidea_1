@@ -3,7 +3,7 @@ import Statement from "./components/sections/Statement";
 import Companions from "./components/sections/Companions";
 import Whispers from "./components/sections/Whispers";
 import Play from "./components/sections/Play";
-import Marquee from "./components/sections/Marquee";
+import StepIn from "./components/sections/StepIn";
 import Footer from "./components/footer/Footer";
 
 export default function Home() {
@@ -14,7 +14,7 @@ export default function Home() {
       <Companions />
       <Whispers />
       <Play />
-      <Marquee />
+      <StepIn />
       <Footer />
     </>
   );

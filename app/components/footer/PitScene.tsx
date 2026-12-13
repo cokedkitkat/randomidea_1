@@ -8,6 +8,9 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { orbColors } from "../../lib/companions";
 
+/** Pulls a colour a little toward soft grey so the balls feel satin, not candy. */
+const soft = (c: string) => (c === "#09090B" ? c : "#" + new THREE.Color(c).lerp(new THREE.Color("#cfd2e2"), 0.2).getHexString());
+
 const COUNT = 46;
 
 function Pit({ drop }: { drop: boolean }) {
@@ -82,7 +85,7 @@ function Pit({ drop }: { drop: boolean }) {
         >
           <BallCollider args={[b.r * k]} restitution={0.45} friction={0.3} />
           <mesh geometry={geometry} scale={b.r * k}>
-            <meshPhysicalMaterial color={b.color} roughness={0.3} clearcoat={0.9} clearcoatRoughness={0.18} envMapIntensity={0.9} />
+            <meshPhysicalMaterial color={soft(b.color)} roughness={0.46} clearcoat={0.3} clearcoatRoughness={0.4} envMapIntensity={0.75} />
           </mesh>
         </RigidBody>
       ))}

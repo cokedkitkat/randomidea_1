@@ -15,10 +15,12 @@ Open http://localhost:3000
 ## What's inside
 
 - Loader, custom cursor, smooth scrolling (Lenis)
-- Hero: one lone black ball, then coloured balls rush in. Move the mouse to push them, click to scatter.
-- Pinned scroll story, then a sideways scroll through the six companions
-- Floating chat bubbles, chess and Tic Tac Toe previews, scroll-reactive marquee
-- Footer: a ball pit that drops in, and you can shove the balls with your cursor
+- Hero: one lone black ball, then soft coloured balls and glass shapes rush in. Move the mouse to push them, click to scatter.
+- Sections slide over each other as rounded sheets
+- Companions list: hover a name and a preview card follows your cursor
+- Chat bubbles, chess and Tic Tac Toe previews
+- Menu, sound toggle (a soft generated drone, off until you press it)
+- Closing call to action and a ball-pit footer you can shove with your cursor
 
 Built with Next.js 15, React Three Fiber, Rapier physics, GSAP and Tailwind 4.
 Respects "reduce motion" and falls back to static balls if 3D isn't available.
