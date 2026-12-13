@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { gsap } from "gsap";
 import { useGSAP } from "../../lib/useGSAP";
 import { companions } from "../../lib/companions";
+import RevealText from "../ui/RevealText";
 
 const bubbles = [
   { c: 0, who: "you", x: 6, y: 6, speed: 90 },
@@ -29,16 +30,10 @@ export default function Whispers() {
   );
 
   return (
-    <section ref={root} className="relative overflow-hidden bg-ink px-[4vw] py-[18vh] text-white">
+    <section ref={root} className="relative z-20 -mt-12 overflow-hidden rounded-t-[3rem] bg-ink px-[4vw] py-[18vh] text-white">
       <div className="mx-auto grid max-w-[1500px] gap-16 min-[900px]:grid-cols-[1fr_1.2fr]">
         <div className="min-[900px]:sticky min-[900px]:top-[22vh] min-[900px]:self-start">
-          <h2 className="display text-[clamp(3rem,8vw,9rem)]" style={{ lineHeight: 0.88 }}>
-            Always
-            <br />
-            someone
-            <br />
-            awake.
-          </h2>
+          <RevealText lines={["Always", "someone", "awake."]} className="display text-[clamp(3rem,8vw,9rem)]" style={{ lineHeight: 0.88 }} />
           <p className="mt-8 max-w-sm text-lg leading-snug text-white/80">
             No waiting rooms, no office hours. Tell them about the day, or don&apos;t. They&apos;ll still be there.
           </p>

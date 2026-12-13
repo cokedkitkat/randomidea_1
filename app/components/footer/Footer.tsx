@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { APP_URL, orbColors } from "../../lib/companions";
 import { useReducedMotion } from "../../lib/useReducedMotion";
 import Magnetic from "../ui/Magnetic";
+import RevealText from "../ui/RevealText";
 
 const PitScene = dynamic(() => import("./PitScene"), { ssr: false });
 
@@ -35,7 +36,7 @@ export default function Footer() {
   }, []);
 
   return (
-    <footer ref={root} className="relative h-[100svh] min-h-[640px] overflow-hidden bg-paper">
+    <footer ref={root} id="hi" className="relative z-40 -mt-12 h-[calc(100svh+3rem)] min-h-[690px] overflow-hidden rounded-t-[3rem] bg-ink text-white">
       <div className="absolute inset-0">
         {webgl && !reduced ? (
           <PitScene drop={drop} active={active} />
@@ -48,21 +49,17 @@ export default function Footer() {
         )}
       </div>
 
-      <div className="pointer-events-none relative z-10 flex h-full flex-col justify-between px-[4vw] pb-8 pt-[14vh]">
+      <div className="pointer-events-none relative z-10 flex h-full flex-col justify-between px-[4vw] pb-8 pt-[calc(14vh+3rem)]">
         <div>
-          <h2 className="display text-[clamp(4rem,15vw,17rem)]" style={{ lineHeight: 0.84 }}>
-            Say hi
-            <br />
-            tonight.
-          </h2>
+          <RevealText lines={["Say hi", "tonight."]} className="display text-[clamp(4rem,15vw,17rem)]" style={{ lineHeight: 0.84 }} />
         </div>
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <p className="max-w-sm rounded-2xl bg-paper/85 px-3 py-2 text-sm font-medium leading-snug backdrop-blur-sm">
+          <p className="max-w-sm rounded-2xl bg-ink/70 px-3 py-2 text-sm font-medium leading-snug text-white backdrop-blur-sm">
             Companions are AI, not people. If you&apos;re in danger, contact your local emergency services.
           </p>
           <div className="pointer-events-auto">
             <Magnetic strength={0.35}>
-              <a href={APP_URL} data-cursor="Go" className="block rounded-full bg-ink px-10 py-5 text-xl font-bold text-white">
+              <a href={APP_URL} data-cursor="Go" className="block rounded-full bg-white px-10 py-5 text-xl font-bold text-ink">
                 Start chatting
               </a>
             </Magnetic>

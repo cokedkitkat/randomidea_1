@@ -52,7 +52,7 @@ export default function Companions() {
   );
 
   return (
-    <section ref={root} id="companions" className="relative overflow-hidden bg-paper">
+    <section ref={root} id="companions" className="relative z-[5] overflow-hidden bg-paper">
       <div ref={track} className="flex flex-col min-[900px]:h-[100svh] min-[900px]:w-max min-[900px]:flex-row">
         <div className="flex min-h-[70svh] flex-col justify-end px-[4vw] pb-[8vh] pt-32 min-[900px]:h-full min-[900px]:w-[70vw] min-[900px]:shrink-0">
           <h2 className="display text-[clamp(3rem,9vw,10rem)]" style={{ lineHeight: 0.88 }}>

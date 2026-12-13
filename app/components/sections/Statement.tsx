@@ -28,7 +28,7 @@ export default function Statement() {
   );
 
   return (
-    <section ref={root} className="relative flex min-h-[100svh] items-center bg-ink px-[4vw] py-24 text-white">
+    <section ref={root} className="relative z-10 -mt-12 flex min-h-[100svh] items-center rounded-t-[3rem] bg-ink px-[4vw] py-24 text-white">
       <div className="mx-auto w-full max-w-[1500px]">
         <p className="display text-[clamp(2.2rem,6.4vw,6.6rem)]" style={{ lineHeight: 0.98, letterSpacing: "-0.03em" }}>
           {words.map((w, i) => (

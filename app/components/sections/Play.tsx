@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { gsap } from "gsap";
 import { companions, orbColors, APP_URL } from "../../lib/companions";
 import Magnetic from "../ui/Magnetic";
+import RevealText from "../ui/RevealText";
 
 function Tilt({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -29,13 +30,9 @@ const chessSpots: [number, number, number][] = [
 
 export default function Play() {
   return (
-    <section className="bg-paper px-[4vw] py-[18vh]">
+    <section id="play" className="relative z-30 -mt-12 rounded-t-[3rem] bg-paper px-[4vw] py-[18vh]">
       <div className="mx-auto max-w-[1500px]">
-        <h2 className="display max-w-5xl text-[clamp(3rem,8vw,9rem)]" style={{ lineHeight: 0.88 }}>
-          Or just
-          <br />
-          play something.
-        </h2>
+        <RevealText lines={["Or just", "play something."]} className="display max-w-5xl text-[clamp(3rem,8vw,9rem)]" style={{ lineHeight: 0.88 }} />
         <p className="mt-6 max-w-md text-lg font-medium leading-snug">
           Chess and Tic Tac Toe, against a companion who trash talks kindly.
         </p>

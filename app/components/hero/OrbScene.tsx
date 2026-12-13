@@ -2,12 +2,14 @@
 
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Environment, Lightformer } from "@react-three/drei";
-import { Physics, RigidBody, BallCollider, type RapierRigidBody } from "@react-three/rapier";
+import { Environment, Lightformer, MeshTransmissionMaterial, RoundedBox } from "@react-three/drei";
+import { Physics, RigidBody, BallCollider, CapsuleCollider, CuboidCollider, type RapierRigidBody } from "@react-three/rapier";
 import * as THREE from "three";
 import { orbColors } from "../../lib/companions";
 
 const COUNT = 26;
+const GLASS = ["torus", "capsule", "box"] as const;
+type Kind = "ball" | (typeof GLASS)[number];
 
 /** Same random numbers every time, so the scene looks the same on every visit. */
 function rng(seed: number) {
@@ -47,13 +49,23 @@ function Orbs({ go }: { go: boolean }) {
 
   const orbs = useMemo(() => {
     const r = rng(11);
-    return Array.from({ length: COUNT }, (_, i) => ({
+    const balls = Array.from({ length: COUNT }, (_, i) => ({
+      kind: "ball" as Kind,
       radius: 0.4 + r() * 0.5,
       color: orbColors[i % orbColors.length],
       angle: r() * Math.PI * 2,
       delay: r() * 1.1,
       seed: r() * 100,
     }));
+    const glass = GLASS.map((kind, i) => ({
+      kind: kind as Kind,
+      radius: kind === "box" ? 0.85 : 1,
+      color: "#ffffff",
+      angle: r() * Math.PI * 2,
+      delay: 0.2 + i * 0.3,
+      seed: r() * 100,
+    }));
+    return [...balls, ...glass];
   }, []);
 
   const k = size.width / size.height > 0.9 ? 1 : 0.62; // smaller balls on phones
@@ -166,16 +178,46 @@ function Orbs({ go }: { go: boolean }) {
             bodies.current[i] = b;
           }}
           colliders={false}
+          rotation={o.kind === "ball" ? [0, 0, 0] : [0.5 + i * 0.3, 0.4, 0.3 + i]}
           position={[Math.cos(o.angle) * parkRadius, Math.sin(o.angle) * parkRadius, 0]}
           linearDamping={1.5}
           angularDamping={0.6}
           enabledTranslations={[true, true, false]}
           ccd
         >
-          <BallCollider args={[o.radius * k]} restitution={0.55} friction={0.2} />
-          <mesh geometry={geometry} scale={o.radius * k}>
-            <meshPhysicalMaterial color={o.color} roughness={0.3} clearcoat={0.9} clearcoatRoughness={0.18} envMapIntensity={0.9} />
-          </mesh>
+          {o.kind === "ball" ? (
+            <>
+              <BallCollider args={[o.radius * k]} restitution={0.55} friction={0.2} />
+              <mesh geometry={geometry} scale={o.radius * k}>
+                <meshPhysicalMaterial color={o.color} roughness={0.3} clearcoat={0.9} clearcoatRoughness={0.18} envMapIntensity={0.9} />
+              </mesh>
+            </>
+          ) : (
+            <>
+              {o.kind === "torus" && <BallCollider args={[1.1 * o.radius * k]} restitution={0.5} />}
+              {o.kind === "capsule" && <CapsuleCollider args={[0.45 * o.radius * k, 0.38 * o.radius * k]} restitution={0.5} />}
+              {o.kind === "box" && <CuboidCollider args={[0.6 * o.radius * k, 0.6 * o.radius * k, 0.6 * o.radius * k]} restitution={0.5} />}
+            <mesh scale={o.radius * k}>
+              {o.kind === "torus" && <torusGeometry args={[0.8, 0.34, 24, 48]} />}
+              {o.kind === "capsule" && <capsuleGeometry args={[0.38, 0.9, 8, 24]} />}
+              {o.kind === "box" && <RoundedBox args={[1.2, 1.2, 1.2]} radius={0.3} smoothness={5} />}
+              <MeshTransmissionMaterial
+                samples={4}
+                resolution={256}
+                thickness={0.8}
+                roughness={0.06}
+                ior={1.25}
+                chromaticAberration={0.06}
+                anisotropicBlur={0.1}
+                distortion={0.15}
+                distortionScale={0.4}
+                temporalDistortion={0.05}
+                background={new THREE.Color("#ECEDF4")}
+                color="#f3f4ff"
+              />
+            </mesh>
+            </>
+          )}
         </RigidBody>
       ))}
     </>
